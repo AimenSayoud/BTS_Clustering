@@ -1,0 +1,92 @@
+paths:
+  data_path: "data/synthetic_bts.csv"
+  output_dir: "output"
+  log_dir: "logs"
+
+column_name_mapping:
+  "Site": "Site_ID"
+  "Cell Name": "Cell_Name"
+  "eNodeB Function Name": "eNodeB_Name"
+  "LONGITUDE": "Longitude"
+  "LATITUDE": "Latitude"
+  "Cell Availability_Sys": "Cell_Availability_System"
+  "RRC Failure rate": "RRC_Failure_Rate"
+  "E-RAB Setup Failure rate": "ERAB_Setup_Failure_Rate"
+  "Call Drop Rate (All)(%)": "Call_Drop_Rate_All_Pct"
+  "Intra-RAT HO Succcess Rate(%)": "Intra_RAT_HO_Success_Rate_Pct"
+  "PS IRAT HO Success Rate": "PS_IRAT_HO_Success_Rate"
+  "LTE_CSFB_Execution_Success_Rate(%)": "LTE_CSFB_Execution_Success_Rate_Pct"
+  "DL Cell Throughput(Mbps)": "DL_Cell_Throughput_Mbps"
+  "UL Cell Throughput(Mbps)": "UL_Cell_Throughput_Mbps"
+  "DL PDCP User Throughput_TTI (Mbps)": "DL_PDCP_User_Throughput_TTI_Mbps"
+  "UL PDCP User Throughput (Mbps)": "UL_PDCP_User_Throughput_Mbps"
+  "DL Data volume (GB)": "DL_Data_Volume_GB"
+  "UL Data Volume (GB)": "UL_Data_Volume_GB"
+  "RACH_Success_Rate(%)": "RACH_Success_Rate_Pct"
+
+kpi_columns:
+  availability: "Cell_Availability_System"
+  rrc_failure: "RRC_Failure_Rate"
+  erab_failure: "ERAB_Setup_Failure_Rate"
+  call_drop: "Call_Drop_Rate_All_Pct"
+  intra_rat_ho: "Intra_RAT_HO_Success_Rate_Pct"
+  csfb_success: "LTE_CSFB_Execution_Success_Rate_Pct"
+  rach_success: "RACH_Success_Rate_Pct"
+
+  dl_throughput: "DL_Cell_Throughput_Mbps"
+  ul_throughput: "UL_Cell_Throughput_Mbps"
+  dl_volume: "DL_Data_Volume_GB"
+  ul_volume: "UL_Data_Volume_GB"
+
+geospatial_columns:
+  latitude: "Latitude"
+  longitude: "Longitude"
+
+preprocessing:
+  outlier_threshold: 2.0
+  missing_value_strategy: "median"
+  strategy_map:
+    "Cell_Availability_System": ["constant", { "value": 100.0 }]
+    "DL_Data_Volume_GB": ["mean", {}]
+    "UL_Data_Volume_GB": ["mean", {}]
+
+features:
+  reliability_weights:
+    "Cell_Availability_System": 0.4
+    "RRC_Success_Rate": 0.2
+    "ERAB_Setup_Success_Rate": 0.2
+    "Call_Success_Rate": 0.2
+  spatial_radius_values: [1, 5, 10]
+  max_ratio: 1000
+
+clustering:
+  kmeans:
+    max_k: 30
+    standardize: true
+
+    recommended_k: 8
+  hierarchical:
+    method: "ward"
+    max_samples: 1800
+    standardize: true
+
+    recommended_n_clusters: 4
+  dbscan:
+    min_samples: 10
+    standardize: true
+    k: 10
+    recommended_eps: 0.5
+
+visualization:
+  default_figsize: [12, 8]
+
+  map_popup_columns:
+    ["Cell_Availability_System", "RRC_Failure_Rate", "DL_Cell_Throughput_Mbps"]
+  cmap: "YlGnBu"
+  dimensionality_reduction:
+    primary_method: "tsne" # 'pca' or 'tsne'
+    generate_both: true # If true, will generate both PCA and t-SNE visualizations
+    tsne_parameters:
+      perplexity: 30
+      iterations: 1000
+      learning_rate: "auto"

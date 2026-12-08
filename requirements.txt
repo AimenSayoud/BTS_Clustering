@@ -1,0 +1,9 @@
+numpy
+pandas
+scipy
+scikit-learn
+pyyaml
+matplotlib
+seaborn
+dask[distributed]
+pytest

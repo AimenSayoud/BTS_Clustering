@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this clustering pipeline, please cite it as below."
+type: software
+title: "BTS Spatial Clustering & Parallel HPC Pipeline"
+authors:
+  - family-names: Sayoud
+    given-names: Aimen
+repository-code: "https://github.com/AimenSayoud/BTS_Clustering"
+license: MIT
+keywords:
+  - high-performance-computing
+  - dask
+  - spatial-clustering
+  - kmeans
+  - python

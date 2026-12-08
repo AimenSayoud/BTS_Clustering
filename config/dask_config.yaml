@@ -1,0 +1,71 @@
+# Updated Dask Configuration for BTS Clustering Pipeline
+# Fixed deprecation warning for transition-log-length
+
+# Dask Cluster Configuration
+dask:
+  # Whether to enable Dask optimization
+  enabled: true
+
+  # Force Dask to use this configuration regardless of runtime detection
+  force_static_config: true
+
+  # Mode options: 'auto', 'local', 'distributed', 'synchronous'
+  mode: "local"
+
+  # Worker configuration
+  workers:
+    # IMPORTANT: Fixed worker count that will be used regardless of system capacity
+    # This ensures consistent behavior across different environments
+    n_workers: 4
+    # Threads per worker - fixed value
+    threads_per_worker: 1
+    # Memory limit per worker - fixed value
+    memory_limit: "1GB"
+
+  # Performance monitoring
+  monitoring:
+    # Enable detailed performance tracking
+    enabled: true
+    # Dashboard (available at http://localhost:8787 by default)
+    dashboard: true
+    dashboard_address: ":8787"
+
+  # Advanced memory management - fixed values
+  memory:
+    # Memory fraction at which to start spilling to disk (0.6 = 60%)
+    target: 0.6
+    # Memory fraction at which to start spilling aggressively
+    spill: 0.7
+    # Memory fraction at which to pause task execution
+    pause: 0.8
+    # Compression for spilled data
+    spill_compression: "auto"
+
+  # FIXED: Updated deprecated configuration keys
+  admin:
+    # Updated from 'distributed.scheduler.transition-log-length'
+    low_level_log_length: 100000
+
+  # Operation-specific configurations (all values are fixed)
+  operations:
+    # Geospatial operations
+    geospatial:
+      n_workers: 4
+      threads_per_worker: 1
+      memory_limit: "1GB"
+      chunk_size: 1000
+
+    # Clustering operations
+    clustering:
+      n_workers: 4
+      threads_per_worker: 1
+      memory_limit: "1GB"
+      batch_size: 3
+      scatter_threshold_mb: 50
+
+    # Data processing operations
+    data_processing:
+      n_workers: 4
+      threads_per_worker: 1
+      memory_limit: "1GB"
+      chunk_size: 10000
