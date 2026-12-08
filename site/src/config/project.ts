@@ -17,6 +17,12 @@ export const PROJECT: ProjectConfig = {
   ciRunUrl: 'https://github.com/AimenSayoud/BTS_Clustering/actions',
   licenseLabel: 'MIT License',
   hasCitation: true,
+  heroMedia: {
+    src: '/screenshots/bts-synthetic-benchmark.svg',
+    alt: 'BTS_Clustering MPI/OpenMP/CUDA parallel clustering speedup benchmark',
+    caption: 'Parallel cellular base-station clustering across MPI, OpenMP & CUDA',
+    meta: 'HPC · Parallel Speedup',
+  },
   theme: {
     accentLight: '#0e7490',
     accentDark: '#22d3ee',

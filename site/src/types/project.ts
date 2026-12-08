@@ -40,6 +40,20 @@ export interface ScreenshotItem {
   caption: string;
 }
 
+export interface DatasetArtifact {
+  name: string;
+  format: string;
+  summary: string;
+  repoPath: string;
+}
+
+export interface HeroMedia {
+  src: string;
+  alt: string;
+  caption: string;
+  meta?: string;
+}
+
 export interface ProjectConfig {
   slug: string;
   name: string;
@@ -58,6 +72,8 @@ export interface ProjectConfig {
     label: string;
     url: string;
   };
+  heroMedia?: HeroMedia;
+  datasets?: DatasetArtifact[];
   theme: ProjectTheme;
   metrics: MetricItem[];
   pipelineCaption: string;

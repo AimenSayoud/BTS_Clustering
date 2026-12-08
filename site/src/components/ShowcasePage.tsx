@@ -1,11 +1,12 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
-  CheckCircle2,
   Copy,
+  Database,
   FileText,
   GitBranch,
   Layers,
@@ -20,13 +21,37 @@ import { ScreenshotGallery } from './ScreenshotGallery';
 
 type ThemePref = 'system' | 'light' | 'dark';
 
-interface ShowcasePageProps {
-  project: ProjectConfig;
+export interface CustomShowcaseSection {
+  id: string;
+  navLabel: string;
+  title: string;
+  subtitle?: string;
+  content: ReactNode;
 }
 
-export function ShowcasePage({ project }: ShowcasePageProps) {
+interface ShowcasePageProps {
+  project: ProjectConfig;
+  /** Optional bespoke visual in the right column of the hero (map, live preview, chart). */
+  heroVisual?: ReactNode;
+  /** Optional full-width bespoke workbench replacing the default <InteractiveLab />. */
+  workbench?: ReactNode;
+  /** Optional custom data/results explorer rendered in the Data & Figures band. */
+  dataSlot?: ReactNode;
+  /** Optional additional project-specific sections inserted cleanly into the page & nav. */
+  extraSections?: CustomShowcaseSection[];
+}
+
+export function ShowcasePage({
+  project,
+  heroVisual,
+  workbench,
+  dataSlot,
+  extraSections = [],
+}: ShowcasePageProps) {
   const [theme, setTheme] = useState<ThemePref>('system');
   const [copiedCmd, setCopiedCmd] = useState(false);
+
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
   useEffect(() => {
     const saved = window.localStorage.getItem(`theme-${project.slug}`);
@@ -60,13 +85,31 @@ export function ShowcasePage({ project }: ShowcasePageProps) {
     }
   };
 
+  const resolvedHeroVisual =
+    heroVisual ??
+    (project.heroMedia ? (
+      <figure className="hero-media-frame">
+        <div className="hero-media-viewport">
+          <img
+            src={`${basePath}${project.heroMedia.src}`}
+            alt={project.heroMedia.alt}
+            className="hero-media-img"
+          />
+        </div>
+        <figcaption className="hero-media-caption">
+          <span>{project.heroMedia.caption}</span>
+          {project.heroMedia.meta && <span className="hero-media-meta">{project.heroMedia.meta}</span>}
+        </figcaption>
+      </figure>
+    ) : null);
+
   return (
     <div className="site-shell">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
 
-      {/* Sticky Project Header */}
+      {/* Minimal Sticky Header */}
       <header className="site-header">
         <div className="header-inner">
           <div className="brand-group">
@@ -76,14 +119,21 @@ export function ShowcasePage({ project }: ShowcasePageProps) {
           </div>
 
           <nav className="header-nav" aria-label="Section navigation">
-            <a href="#lab" className="nav-link">
-              Interactive Lab
+            <a href="#workbench" className="nav-link">
+              Workbench
             </a>
+            {(project.datasets?.length || project.screenshots.length > 0 || dataSlot) && (
+              <a href="#results" className="nav-link">
+                Data &amp; Figures
+              </a>
+            )}
+            {extraSections.map((sec) => (
+              <a key={sec.id} href={`#${sec.id}`} className="nav-link">
+                {sec.navLabel}
+              </a>
+            ))}
             <a href="#architecture" className="nav-link">
               Architecture
-            </a>
-            <a href="#decisions" className="nav-link">
-              Trade-offs
             </a>
             <a href="#quickstart" className="nav-link">
               Reproduce
@@ -117,16 +167,17 @@ export function ShowcasePage({ project }: ShowcasePageProps) {
       </header>
 
       <main id="main-content" className="page-container">
-        {/* Hero */}
-        <section className="hero-section">
-          <div className="hero-meta-row">
-            <p className="eyebrow">{project.domainKicker}</p>
-            <div className="hero-badges">
+        {/* Hero: Asymmetric split when a hero visual is present */}
+        <section className={`hero-section ${resolvedHeroVisual ? 'hero-split' : 'hero-single'}`}>
+          <div className="hero-copy">
+            <div className="hero-status-row">
+              <span className="domain-tag">{project.domainKicker}</span>
               {project.ciBadgeUrl && project.ciRunUrl && (
                 <a
                   href={project.ciRunUrl}
                   target="_blank"
                   rel="noreferrer"
+                  className="ci-badge-link"
                   aria-label={`GitHub Actions CI status for ${project.name}`}
                 >
                   <img src={project.ciBadgeUrl} alt={`${project.name} CI`} height={20} />
@@ -144,92 +195,150 @@ export function ShowcasePage({ project }: ShowcasePageProps) {
                 </a>
               )}
             </div>
-          </div>
 
-          <h1 className="hero-title">{project.headline}</h1>
-          <p className="hero-lead">{project.summary}</p>
+            <h1 className="hero-title">{project.headline}</h1>
+            <p className="hero-lead">{project.summary}</p>
 
-          <div className="hero-actions">
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-primary"
-            >
-              <GitBranch size={15} aria-hidden="true" />
-              Inspect Source Repository
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-            <a href="#lab" className="btn-secondary">
-              <Layers size={15} aria-hidden="true" />
-              Try Interactive Lab
-            </a>
-            {project.externalCta && (
+            <div className="hero-actions">
               <a
-                href={project.externalCta.url}
+                href={project.repoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-ghost"
+                className="btn-primary"
               >
-                {project.externalCta.label}
-                <ArrowUpRight size={14} aria-hidden="true" />
+                <GitBranch size={15} aria-hidden="true" />
+                Inspect Repository
+                <ArrowUpRight size={15} aria-hidden="true" />
               </a>
-            )}
-          </div>
-
-          {/* Verified Metrics Ribbon */}
-          <div className="metrics-ribbon" aria-label="Verified project indicators">
-            {project.metrics.map((m) => (
-              <div key={m.label} className="metric-card">
-                <span className="metric-label">{m.label}</span>
-                <span className="metric-value">{m.value}</span>
-                {m.note && <span className="metric-note">{m.note}</span>}
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Problem & Approach */}
-        <section className="content-section two-col-grid" aria-label="Problem and approach">
-          <article className="panel-card">
-            <p className="eyebrow">01 // PROBLEM STATEMENT</p>
-            <h2 className="panel-heading">Why this system exists</h2>
-            <p className="body-prose">{project.problemStatement}</p>
-          </article>
-
-          <article className="panel-card">
-            <p className="eyebrow">02 // TECHNICAL APPROACH</p>
-            <h2 className="panel-heading">How it is engineered</h2>
-            <p className="body-prose">{project.solutionOverview}</p>
-          </article>
-        </section>
-
-        {/* Interactive Browser Lab */}
-        <section id="lab" className="content-section" aria-labelledby="lab-heading">
-          <div className="section-header">
-            <div>
-              <p className="eyebrow">03 // INTERACTIVE EXPLORER</p>
-              <h2 id="lab-heading" className="section-title">
-                {project.labTitle}
-              </h2>
+              <a href="#workbench" className="btn-secondary">
+                <Layers size={15} aria-hidden="true" />
+                Open Interactive Workbench
+              </a>
+              {project.externalCta && (
+                <a
+                  href={project.externalCta.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-ghost"
+                >
+                  {project.externalCta.label}
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              )}
             </div>
-            <p className="section-note">{project.labSubtitle}</p>
           </div>
-          <InteractiveLab />
+
+          {resolvedHeroVisual && <div className="hero-visual-slot">{resolvedHeroVisual}</div>}
         </section>
+
+        {/* Open Hairline Metrics Strip */}
+        <section className="metrics-strip" aria-label="Verified project indicators">
+          {project.metrics.map((m) => (
+            <div key={m.label} className="metric-cell">
+              <span className="metric-label">{m.label}</span>
+              <span className="metric-value">{m.value}</span>
+              {m.note && <span className="metric-note">{m.note}</span>}
+            </div>
+          ))}
+        </section>
+
+        {/* Personalized Full-Width Project Workbench Slot */}
+        <section id="workbench" className="content-section workbench-band" aria-labelledby="lab-heading">
+          <div className="section-head">
+            <h2 id="lab-heading" className="section-title">
+              {project.labTitle}
+            </h2>
+            <p className="section-subtitle">{project.labSubtitle}</p>
+          </div>
+          <div className="workbench-canvas">{workbench ?? <InteractiveLab />}</div>
+        </section>
+
+        {/* Editorial Problem & Engineering Approach (open columns, no card soup) */}
+        <section className="content-section editorial-spread" aria-label="Problem and technical approach">
+          <div className="editorial-col">
+            <h2 className="editorial-heading">Why this system exists</h2>
+            <p className="body-prose">{project.problemStatement}</p>
+          </div>
+          <div className="editorial-col">
+            <h2 className="editorial-heading">How it is engineered</h2>
+            <p className="body-prose">{project.solutionOverview}</p>
+          </div>
+        </section>
+
+        {/* Real Datasets, Results & Visual Figures */}
+        {(project.datasets?.length || project.screenshots.length > 0 || dataSlot) && (
+          <section id="results" className="content-section" aria-labelledby="results-heading">
+            <div className="section-head">
+              <h2 id="results-heading" className="section-title">
+                Datasets, Results &amp; Figures
+              </h2>
+              <p className="section-subtitle">
+                Verifiable outputs, raw data exports, and publication-grade figures generated directly from the repository.
+              </p>
+            </div>
+
+            {project.datasets && project.datasets.length > 0 && (
+              <div className="dataset-strip" role="list" aria-label="Repository datasets">
+                {project.datasets.map((ds) => (
+                  <a
+                    key={ds.repoPath}
+                    href={`${project.repoUrl}/blob/main/${ds.repoPath}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="dataset-row"
+                    role="listitem"
+                  >
+                    <div className="dataset-row-main">
+                      <Database size={15} className="dataset-icon" aria-hidden="true" />
+                      <span className="dataset-name">{ds.name}</span>
+                      <span className="dataset-format">{ds.format}</span>
+                    </div>
+                    <span className="dataset-summary">{ds.summary}</span>
+                    <span className="dataset-link-cue">
+                      <code>{ds.repoPath}</code>
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </span>
+                  </a>
+                ))}
+              </div>
+            )}
+
+            {dataSlot && <div className="custom-data-slot">{dataSlot}</div>}
+
+            {project.screenshots.length > 0 && (
+              <ScreenshotGallery items={project.screenshots} repoSlug={project.slug} />
+            )}
+          </section>
+        )}
+
+        {/* Per-Project Bespoke Sections */}
+        {extraSections.map((sec) => (
+          <section
+            key={sec.id}
+            id={sec.id}
+            className="content-section"
+            aria-labelledby={`${sec.id}-heading`}
+          >
+            <div className="section-head">
+              <h2 id={`${sec.id}-heading`} className="section-title">
+                {sec.title}
+              </h2>
+              {sec.subtitle && <p className="section-subtitle">{sec.subtitle}</p>}
+            </div>
+            {sec.content}
+          </section>
+        ))}
 
         {/* System Architecture & Module Map */}
         <section id="architecture" className="content-section" aria-labelledby="arch-heading">
-          <div className="section-header">
-            <div>
-              <p className="eyebrow">04 // ARCHITECTURE &amp; MODULES</p>
-              <h2 id="arch-heading" className="section-title">
-                Pipeline Topology &amp; Codebase Map
-              </h2>
-            </div>
+          <div className="section-head">
+            <h2 id="arch-heading" className="section-title">
+              Architecture &amp; Codebase Map
+            </h2>
+            <p className="section-subtitle">{project.pipelineCaption}</p>
           </div>
 
-          <ArchitectureFlow stages={project.pipelineStages} caption={project.pipelineCaption} />
+          <ArchitectureFlow stages={project.pipelineStages} caption="" />
 
           <div className="module-table-wrap">
             <table className="module-table">
@@ -237,7 +346,7 @@ export function ShowcasePage({ project }: ShowcasePageProps) {
                 <tr>
                   <th scope="col">Module / Path</th>
                   <th scope="col">Responsibility</th>
-                  <th scope="col">Key Stack</th>
+                  <th scope="col">Stack</th>
                 </tr>
               </thead>
               <tbody>
@@ -255,37 +364,18 @@ export function ShowcasePage({ project }: ShowcasePageProps) {
           </div>
         </section>
 
-        {/* Visual Showcase / Screenshots */}
-        <section id="gallery" className="content-section" aria-labelledby="gallery-heading">
-          <div className="section-header">
-            <div>
-              <p className="eyebrow">05 // VISUAL ARTIFACTS</p>
-              <h2 id="gallery-heading" className="section-title">
-                Figures &amp; Interface Captures
-              </h2>
-            </div>
-          </div>
-          <ScreenshotGallery items={project.screenshots} repoSlug={project.slug} />
-        </section>
-
-        {/* Key Decisions & Trade-offs */}
+        {/* Engineering Trade-offs (Editorial Index) */}
         <section id="decisions" className="content-section" aria-labelledby="decisions-heading">
-          <div className="section-header">
-            <div>
-              <p className="eyebrow">06 // ENGINEERING RIGOR</p>
-              <h2 id="decisions-heading" className="section-title">
-                Design Decisions, Trade-offs &amp; Governance
-              </h2>
-            </div>
+          <div className="section-head">
+            <h2 id="decisions-heading" className="section-title">
+              Engineering Decisions &amp; Trade-offs
+            </h2>
           </div>
 
-          <div className="decisions-grid">
+          <div className="decisions-list">
             {project.decisions.map((d) => (
-              <article key={d.title} className="decision-card">
-                <div className="decision-head">
-                  <CheckCircle2 size={16} className="accent-icon" aria-hidden="true" />
-                  <h3>{d.title}</h3>
-                </div>
+              <article key={d.title} className="decision-item">
+                <h3>{d.title}</h3>
                 <p className="body-prose">{d.rationale}</p>
               </article>
             ))}
@@ -294,20 +384,17 @@ export function ShowcasePage({ project }: ShowcasePageProps) {
 
         {/* Reproducibility & Stack */}
         <section id="quickstart" className="content-section" aria-labelledby="quickstart-heading">
-          <div className="section-header">
-            <div>
-              <p className="eyebrow">07 // REPRODUCIBILITY</p>
-              <h2 id="quickstart-heading" className="section-title">
-                Quickstart &amp; Verified Tech Stack
-              </h2>
-            </div>
+          <div className="section-head">
+            <h2 id="quickstart-heading" className="section-title">
+              Reproduce Locally
+            </h2>
           </div>
 
-          <div className="two-col-grid">
+          <div className="reproduce-grid">
             <div className="terminal-card">
               <div className="terminal-bar">
                 <span className="terminal-title">
-                  <Terminal size={14} aria-hidden="true" /> Run locally
+                  <Terminal size={14} aria-hidden="true" /> Shell commands
                 </span>
                 <button type="button" className="copy-btn" onClick={copyCommands}>
                   {copiedCmd ? (
@@ -326,8 +413,8 @@ export function ShowcasePage({ project }: ShowcasePageProps) {
               </pre>
             </div>
 
-            <div className="panel-card">
-              <h3 className="panel-heading">Verified Technologies</h3>
+            <div className="stack-panel">
+              <h3 className="stack-heading">Verified Technologies</h3>
               <div className="stack-row">
                 {project.stack.map((tech) => (
                   <span key={tech} className="tech-pill">
@@ -336,8 +423,8 @@ export function ShowcasePage({ project }: ShowcasePageProps) {
                 ))}
               </div>
               <p className="license-note">
-                Released under <strong>{project.licenseLabel}</strong>. All figures, schemas, and
-                automated verification checks live directly in the GitHub repository.
+                Released under <strong>{project.licenseLabel}</strong>. All source code, datasets,
+                and automated CI checks live in the public GitHub repository.
               </p>
             </div>
           </div>
@@ -347,7 +434,7 @@ export function ShowcasePage({ project }: ShowcasePageProps) {
       <footer className="site-footer">
         <div className="footer-inner">
           <span className="footer-brand">
-            <strong>{project.name}</strong> · Standalone Technical Showcase
+            <strong>{project.name}</strong> — Technical Project Showcase
           </span>
           <div className="footer-links">
             <a href={project.repoUrl} target="_blank" rel="noreferrer">
