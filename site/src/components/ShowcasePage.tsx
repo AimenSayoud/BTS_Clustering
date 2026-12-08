@@ -278,35 +278,39 @@ export function ShowcasePage({
             </div>
 
             {project.datasets && project.datasets.length > 0 && (
-              <div className="dataset-strip" role="list" aria-label="Repository datasets">
-                {project.datasets.map((ds) => (
-                  <a
-                    key={ds.repoPath}
-                    href={`${project.repoUrl}/blob/main/${ds.repoPath}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="dataset-row"
-                    role="listitem"
-                  >
-                    <div className="dataset-row-main">
-                      <Database size={15} className="dataset-icon" aria-hidden="true" />
-                      <span className="dataset-name">{ds.name}</span>
-                      <span className="dataset-format">{ds.format}</span>
-                    </div>
-                    <span className="dataset-summary">{ds.summary}</span>
-                    <span className="dataset-link-cue">
-                      <code>{ds.repoPath}</code>
-                      <ArrowUpRight size={13} aria-hidden="true" />
-                    </span>
-                  </a>
-                ))}
+              <div className="dataset-strip-wrap">
+                <div className="dataset-strip" role="list" aria-label="Repository datasets">
+                  {project.datasets.map((ds) => (
+                    <a
+                      key={ds.repoPath}
+                      href={`${project.repoUrl}/blob/main/${ds.repoPath}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="dataset-row"
+                      role="listitem"
+                    >
+                      <div className="dataset-row-main">
+                        <Database size={15} className="dataset-icon" aria-hidden="true" />
+                        <span className="dataset-name">{ds.name}</span>
+                        <span className="dataset-format">{ds.format}</span>
+                      </div>
+                      <span className="dataset-summary">{ds.summary}</span>
+                      <span className="dataset-link-cue">
+                        <code>{ds.repoPath}</code>
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </span>
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
 
             {dataSlot && <div className="custom-data-slot">{dataSlot}</div>}
 
             {project.screenshots.length > 0 && (
-              <ScreenshotGallery items={project.screenshots} repoSlug={project.slug} />
+              <div className="gallery-wrap">
+                <ScreenshotGallery items={project.screenshots} repoSlug={project.slug} />
+              </div>
             )}
           </section>
         )}
@@ -340,7 +344,12 @@ export function ShowcasePage({
 
           <ArchitectureFlow stages={project.pipelineStages} caption="" />
 
-          <div className="module-table-wrap">
+          <div
+            className="module-table-wrap"
+            tabIndex={0}
+            role="region"
+            aria-label="Repository module map"
+          >
             <table className="module-table">
               <thead>
                 <tr>
@@ -352,11 +361,11 @@ export function ShowcasePage({
               <tbody>
                 {project.modules.map((mod) => (
                   <tr key={mod.path}>
-                    <td>
+                    <td data-label="Module">
                       <code>{mod.path}</code>
                     </td>
-                    <td>{mod.role}</td>
-                    <td className="mono-cell">{mod.stack}</td>
+                    <td data-label="Responsibility">{mod.role}</td>
+                    <td data-label="Stack" className="mono-cell">{mod.stack}</td>
                   </tr>
                 ))}
               </tbody>
