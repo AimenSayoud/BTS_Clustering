@@ -2,6 +2,11 @@
 
 [![CI](https://github.com/AimenSayoud/BTS_Clustering/actions/workflows/ci.yml/badge.svg)](https://github.com/AimenSayoud/BTS_Clustering/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Interactive Showcase](https://img.shields.io/badge/Live-Interactive%20Showcase-0e7490.svg)](https://aimensayoud.github.io/BTS_Clustering/)
+
+> **Interactive HPC Showcase:** [aimensayoud.github.io/BTS_Clustering](https://aimensayoud.github.io/BTS_Clustering/) — run an interactive spatial K-sweep simulator and inspect the Dask parallel architecture in your browser.
+
+![Synthetic BTS Clustering Benchmark](docs/assets/bts-synthetic-benchmark.svg)
 
 Parallel spatial and performance clustering pipeline for mobile base-transceiver station (BTS) planning, developed for an M.Sc. thesis in High Performance Computing (USTHB, 2025).
 

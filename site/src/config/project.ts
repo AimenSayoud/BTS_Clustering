@@ -77,7 +77,13 @@ export const PROJECT: ProjectConfig = {
     'python scripts/generate_synthetic_bts.py --out data/synthetic_bts.csv --sites 250',
     'PYTHONPATH=. pytest -q',
   ],
-  screenshots: [],
+  screenshots: [
+    {
+      src: '/screenshots/bts-synthetic-benchmark.svg',
+      title: 'Synthetic BTS Spatial Partitioning & K-Sweep Output',
+      caption: 'Deterministic benchmark output generated directly from scripts/generate_synthetic_bts.py (180 synthetic sites, zero proprietary operator logs).',
+    },
+  ],
   labTitle: 'Synthetic BTS Spatial Partitioning & K-Sweep Simulator',
   labSubtitle: 'Client-side deterministic K-Means sweep over 48 synthetic BTS towers computing live Silhouette & Davies-Bouldin indices.',
 };
